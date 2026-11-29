@@ -75,11 +75,6 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Add Capacitor Android project
-        run: |
-          set -eo pipefail
-          npx cap add android 2>&1 | tee /tmp/cap-add.log
-
       - name: Point Gradle at the SDK
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
