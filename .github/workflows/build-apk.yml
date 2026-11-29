@@ -115,6 +115,27 @@ jobs:
             /tmp/cap-sync.log
             /tmp/gradle.log
 
+      - name: Commit diagnostics to repo on failure
+        if: failure()
+        run: |
+          {
+            echo "# CI build diagnostics"
+            echo ""
+            echo "## cap add"
+            cat /tmp/cap-add.log 2>/dev/null || echo "(no cap-add log)"
+            echo ""
+            echo "## cap sync"
+            cat /tmp/cap-sync.log 2>/dev/null || echo "(no cap-sync log)"
+            echo ""
+            echo "## gradle"
+            cat /tmp/gradle.log 2>/dev/null || echo "(no gradle log)"
+          } > CI_DIAGNOSTICS.md
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add CI_DIAGNOSTICS.md
+          git commit -q -m "CI diagnostics: build failure logs" || echo "nothing to commit"
+          git push -q || echo "push failed"
+
       - name: Create GitHub Release with APK
         if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
