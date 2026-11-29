@@ -40,15 +40,13 @@ jobs:
       - name: Setup Android SDK
         run: |
           set -euo pipefail
-          # Use the SDK preinstalled on the runner image; fall back to
-          # downloading command-line tools if it's ever missing.
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "SDK root: $SDK"
           mkdir -p "$SDK"
 
           CMDLINE="$SDK/cmdline-tools/latest"
           if [ ! -x "$CMDLINE/bin/sdkmanager" ]; then
-            echo "cmdline-tools not found at $CMDLINE; downloading..."
+            echo "cmdline-tools not found; downloading..."
             TMP="$(mktemp -d)"
             curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$TMP/ct.zip"
             unzip -q "$TMP/ct.zip" -d "$SDK/cmdline-tools"
@@ -57,11 +55,12 @@ jobs:
             fi
             rm -rf "$TMP"
           fi
-
-          echo "sdkmanager: $CMDLINE/bin/sdkmanager"
           test -x "$CMDLINE/bin/sdkmanager"
 
-          # Accept all SDK licenses so the Gradle build doesn't stall.
+          # Install the platform + build-tools Capacitor needs, then accept all
+          # licenses so Gradle can auto-download anything else.
+          yes | "$CMDLINE/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" "platforms;android-35" "build-tools;35.0.0" >/dev/null 2>&1 || true
           yes | "$CMDLINE/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
 
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
@@ -76,28 +75,45 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Add & sync Capacitor Android project
+      - name: Add Capacitor Android project
         run: |
-          npx cap add android
-          npx cap sync android
+          set -eo pipefail
+          npx cap add android 2>&1 | tee /tmp/cap-add.log
 
       - name: Point Gradle at the SDK
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "sdk.dir=$SDK" > android/local.properties
+          echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
           cat android/local.properties
+
+      - name: Sync Capacitor Android project
+        run: |
+          set -eo pipefail
+          npx cap sync android 2>&1 | tee /tmp/cap-sync.log
 
       - name: Build debug APK
         run: |
+          set -eo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: material-weather-debug.apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            /tmp/cap-add.log
+            /tmp/cap-sync.log
+            /tmp/gradle.log
 
       - name: Create GitHub Release with APK
         if: github.event_name == 'workflow_dispatch'
