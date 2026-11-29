@@ -1,0 +1,9 @@
+{
+  "appId": "com.materialweather.app",
+  "appName": "Material Weather",
+  "webDir": "dist",
+  "backgroundColor": "#05070f",
+  "android": {
+    "allowMixedContent": false
+  }
+}
