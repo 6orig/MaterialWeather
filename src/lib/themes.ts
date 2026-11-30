@@ -4,34 +4,41 @@ export const THEMES: ThemeDef[] = [
   {
     id: "material-you",
     name: "Material You",
-    description: "Material 3 tonal surfaces with dynamic color.",
-    swatch: ["#7c5cff", "#4cc9f0", "#1b1630"],
+    description: "Full Material 3 — tonal surfaces, dynamic color.",
+    swatch: ["#8b6bff", "#4cc9f0", "#1a1330"],
     liquid: false,
   },
   {
-    id: "liquid-glass",
-    name: "Liquid Glass",
-    description: "Apple's liquid glass — refraction, specular edges, fluid bar.",
-    swatch: ["#5ec8ff", "#a78bfa", "#05070f"],
+    id: "apple",
+    name: "Apple",
+    description: "Liquid glass — refraction, reflection, chromatic aberration.",
+    swatch: ["#5ec8ff", "#b78bfa", "#03060f"],
     liquid: true,
   },
   {
-    id: "midnight",
-    name: "Midnight",
-    description: "Deep dark Material with a cool teal accent.",
-    swatch: ["#38e0d8", "#6aa9ff", "#05070d"],
+    id: "nothing",
+    name: "Nothing",
+    description: "Nothing Phones — black, red accent, dot glyphs.",
+    swatch: ["#ff2d3d", "#ff7a45", "#000000"],
+    liquid: true,
+  },
+  {
+    id: "one-ui",
+    name: "One UI",
+    description: "Samsung One UI — clean, blue, rounded.",
+    swatch: ["#3b82f6", "#a78bfa", "#0c0f1a"],
     liquid: false,
   },
   {
-    id: "aurora",
-    name: "Aurora",
-    description: "Light, airy glass with aurora gradients.",
-    swatch: ["#6a5cff", "#ff8ac2", "#dfe9ff"],
+    id: "microsoft",
+    name: "Microsoft",
+    description: "Fluent design — acrylic, Segoe blue.",
+    swatch: ["#60cdff", "#0078d4", "#0b0f14"],
     liquid: true,
   },
 ];
 
-export const DEFAULT_THEME = "liquid-glass";
+export const DEFAULT_THEME = "material-you";
 
 export function getTheme(id: string): ThemeDef {
   return THEMES.find((t) => t.id === id) || THEMES[0];
