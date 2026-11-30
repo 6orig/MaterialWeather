@@ -25,10 +25,6 @@ jobs:
         run: npm ci
 
       - name: Build web app
-        env:
-          # Optional: inject an AccuWeather key so the APK calls AccuWeather
-          # directly. Leave empty to build with bundled sample data.
-          VITE_ACCU_KEY: ${{ secrets.ACCUWEATHER_KEY }}
         run: npm run build
 
       - name: Setup JDK 21

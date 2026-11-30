@@ -3,8 +3,8 @@
 A **Material You** weather app with a themes feature, including a high-fidelity
 **Liquid Glass** theme that replicates Apple's liquid glass (translucent material,
 refraction sheen, specular edges, and a fluid floating bar). Data comes from
-**AccuWeather**. Every surface, icon, and transition is animated with smooth
-spring physics.
+**Open-Meteo** — a free, keyless, global weather API. Every surface, icon, and
+transition is animated with smooth spring physics.
 
 ## Themes
 
@@ -19,7 +19,8 @@ Pick any theme from the floating switcher at the top:
 
 ## Features
 
-- **AccuWeather** data: current conditions, 12-hour hourly, and 5-day forecast.
+- **Open-Meteo** data (free, no API key): current conditions, 12-hour hourly,
+  and 5-day forecast, for any city on Earth.
 - City search + metric/imperial toggle.
 - Animated **Material You** weather icons for every condition (rotating sun,
   drifting clouds, falling rain, spinning snow, flashing lightning, twinkling
@@ -29,24 +30,14 @@ Pick any theme from the floating switcher at the top:
   temperature / metric values, animated forecast bars, animated theme picker.
 - The **fluid floating bar** bobs with spring physics and waves its liquid.
 
-## Getting real AccuWeather data
+## Weather data
 
-The app talks to AccuWeather through a dev-server proxy so the API key never
-reaches the browser. Create a free key at
-[developer.accuweather.com](https://developer.accuweather.com) and provide it
-via the `ACCUEWEATHER_KEY` environment variable:
+The app uses **[Open-Meteo](https://open-meteo.com)** — a free, open weather
+API that needs **no API key**. It works in the browser and inside the APK with
+zero configuration. If a request ever fails (offline, bad city name), the app
+gracefully falls back to bundled sample data so it's never empty.
 
-```bash
-# one-off
-ACCUEWEATHER_KEY=your_key_here npm run dev
-
-# or persist it in a .env file (git-ignored)
-echo 'ACCUEWEATHER_KEY=your_key_here' > .env
-npm run dev
-```
-
-Without a key the proxy serves realistic bundled sample data so the app is fully
-usable out of the box.
+The old AccuWeather integration was removed; Open-Meteo replaced it.
 
 ## Install it as an app (PWA)
 
@@ -85,11 +76,9 @@ download `material-weather-debug.apk` (or the Release assets tab). The debug
 APK is installable on any Android device via **Settings → Security → Install
 unknown apps**.
 
-**Optional — real AccuWeather in the APK.** The APK is a static bundle with no
-server, so add an `ACCUWEATHER_KEY` secret in your repo (**Settings → Secrets
-and variables → Actions → New repository secret**). The workflow injects it as
-`VITE_ACCU_KEY` at build time and the app calls AccuWeather directly. Without a
-secret, the APK runs on bundled sample data (the app always works).
+**No key needed.** Open-Meteo is keyless, so the APK gets real live weather
+data with no secrets or backend — it just works. (If a request fails offline,
+it falls back to bundled sample data.)
 
 **Local alternative** (needs Android Studio + JDK):
 
